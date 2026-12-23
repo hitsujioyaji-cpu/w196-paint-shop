@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>W196 paint shop</title>
+<meta name="claude:search" content="A 3D paint configurator for the W196 streamliner race car. Pick finishes, colours, stripes and a race number for each part and see them on the car in different light.">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--paper:#f3f2ee;--ink:#16181a;--soft:#5d6165;--line:#d3d1ca;--red:#b8141c;--field:#fff}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.4 Bahnschrift,"DIN Alternate","Barlow","Segoe UI",sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 392px;overflow:hidden}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#view{position:relative;overflow:hidden;height:100%}#view canvas{display:block;position:absolute;inset:0;touch-action:none;cursor:grab}#view canvas:active{cursor:grabbing}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;background:#d9d8d4;text-align:center;font-size:20px;z-index:2}#load i{display:block;width:260px;height:6px;background:#bdbbb4}#load b{display:block;height:100%;width:0;background:var(--red)}
+.bar{position:absolute;left:20px;right:20px;bottom:18px;display:flex;gap:10px 18px;flex-wrap:wrap;justify-content:space-between;pointer-events:none}.bar>div{display:flex;flex-wrap:wrap;background:var(--paper);pointer-events:auto}
+.bar button{min-height:44px;padding:0 14px}.bar button:hover{background:#e4e2db}.bar button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+aside{height:100%;overflow-y:auto;border-left:1px solid var(--line);display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#b5b2a9 transparent}
+header{padding:14px 14px 6px 24px;display:flex;align-items:center;justify-content:space-between;gap:8px}h1{font-size:28px;line-height:1.05;margin:0;font-weight:700;letter-spacing:-.01em}
+h2{font-size:20px;line-height:1.15;margin:0;font-weight:700}h3{font-size:15px;margin:18px 0 8px;font-weight:600}
+.acts{display:flex}.acts button{width:44px;height:44px;display:grid;place-items:center}.acts button:hover{background:#e4e2db}.acts button:disabled{opacity:.3;cursor:default}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.schemes{padding:0 24px 8px}.row{scrollbar-color:#b5b2a9 transparent;display:flex;gap:8px;overflow-x:auto;margin-inline:-24px;padding:2px 24px 10px;scrollbar-width:thin}.row button{flex:0 0 132px;text-align:left;font-size:14px;line-height:1.2}.row canvas{display:block;width:132px;height:74px;background:#d9d8d4;margin-bottom:6px}.row button:hover canvas,.row button[aria-pressed=true] canvas{outline:3px solid var(--ink);outline-offset:-3px}
+nav{display:flex;flex-wrap:wrap;gap:0;background:var(--ink);color:var(--paper);padding:8px 16px}nav button{min-height:44px;padding:0 9px;display:flex;align-items:center;gap:7px;font-size:15px}nav i{width:14px;height:14px;border-radius:50%;border:1px solid #fff8}nav button:hover{text-decoration:underline;text-underline-offset:4px}nav button[aria-pressed=true]{background:var(--paper);color:var(--ink)}
+#edit{padding:20px 24px 28px;flex:1}.hint{color:var(--soft);font-size:15px;margin:4px 0 0}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.chips button{min-height:44px;padding:4px 8px;border:1px solid var(--line);background:var(--field);font-size:15px;line-height:1.15}.chips button:hover{border-color:var(--ink)}.chips button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px}.sw button{height:44px;border:1px solid #0002;position:relative}.sw button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px;z-index:1}
+.own{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;margin-top:12px}.own input[type=color]{width:44px;height:44px;padding:0;border:1px solid var(--line);background:none}.own input[type=text],.num input[type=text]{height:44px;border:1px solid var(--line);background:var(--field);padding:0 12px;width:100%}.own span{color:var(--soft);font-size:15px}
+.sl{display:grid;grid-template-columns:84px 1fr;gap:10px;align-items:center;min-height:44px;font-size:15px}.sl input{accent-color:var(--ink);width:100%}
+.num{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end}.num label{font-size:15px;display:grid;gap:6px}.num input[type=color]{width:100%;height:44px;padding:0;border:1px solid var(--line);background:none}
+.save{border-top:1px solid var(--line);padding:16px 24px 24px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.save button{min-height:46px;border:1px solid var(--ink);padding:0 10px}.save button:hover{background:#e4e2db}.save .go{background:var(--red);border-color:var(--red);color:#fff}.save .go:hover{background:#950e15}
+#say{position:absolute;top:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;opacity:0;pointer-events:none;transition:opacity .2s}#say.on{opacity:1}
+.tabs{display:flex;gap:18px;margin-bottom:8px}.tabs button{min-height:44px;color:var(--soft)}.tabs button[aria-pressed=true]{color:var(--ink);box-shadow:inset 0 -3px var(--red)}.mine button{position:relative}.mine s{position:absolute;right:0;top:0;width:32px;height:32px;background:var(--paper);display:grid;place-items:center;text-decoration:none;font-size:18px}.mine s:hover{background:var(--red);color:#fff}
+@media(max-width:860px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}aside{border-left:0}.bar{left:8px;right:8px;bottom:8px;flex-wrap:nowrap;overflow-x:auto;justify-content:start;pointer-events:auto}.bar>div{flex:none;flex-wrap:nowrap}header{padding:16px 16px 10px}h1{font-size:26px}.schemes,#edit,.save{padding-inline:16px}.row{margin-inline:-16px;padding-inline:16px}nav{padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#16181a"></head>
+<body>
+<main id="view"><div id="load" role="status"><span>Rolling the car in</span><i><b></b></i></div><div id="say" role="status"></div>
+<div class="bar"><div id="views" role="group" aria-label="Camera"></div><div id="stages" role="group" aria-label="Lighting"></div></div></main>
+<aside><header><h1 style="white-space:nowrap">W196 paint shop</h1><div class="acts"><button id="undo" title="Undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M8 5 4 9l4 4M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button id="redo" title="Redo" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m16 5 4 4-4 4M20 9H10a6 6 0 0 0 0 12h3"/></svg></button><button id="dice" title="Surprise me" aria-label="Surprise me"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01"/></svg></button></div></header>
+<div class="schemes" id="schemes"></div><nav id="zones" aria-label="Part of the car"></nav><section id="edit"></section>
+<div class="save"><button class="go" id="shot">Save picture</button><button id="keep">Keep this scheme</button><button id="link" style="grid-column:1/-1">Copy link to this scheme</button></div></aside>
+<script type="module" src="app.js" onerror="document.querySelector('#load').textContent='The page did not load completely. Reload it to try again.'"></script><script type="module" src="install.js"></script></body></html>
